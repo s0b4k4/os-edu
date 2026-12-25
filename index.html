@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark" data-accent="emerald">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OS-EDU — Мультимедийное пособие «Операционные системы»</title>
+<link rel="icon" href="icons/kernel.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#10b981">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Ambient animated background -->
+<div class="ambient-bg" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="dot-grid"></div>
+  <div class="noise-overlay"></div>
+</div>
+
+<!-- Reading scroll progress bar -->
+<div class="read-progress" aria-hidden="true"><i id="readProgress"></i></div>
+
+<!-- Mobile sidebar backdrop -->
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="app-shell" id="appShell">
+
+  <!-- =============== LEFT NAVIGATION SIDEBAR =============== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+      <a class="brand" href="#course" data-go="course" title="OS-EDU — На главную">
+        <div class="brand-icon"><img src="icons/kernel.svg" alt="OS-EDU"></div>
+        <div class="brand-text">
+          <b>OS-EDU</b>
+          <small>Операционные системы</small>
+        </div>
+      </a>
+      <button class="icon-btn collapse-btn" id="sidebarToggle" title="Свернуть/развернуть панель" aria-label="Свернуть панель">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/><path d="M15 9l-3 3 3 3"/></svg>
+      </button>
+    </div>
+
+    <div class="nav-label">Разделы пособия</div>
+    <nav class="nav-list" id="tabs">
+      <button class="nav-item tab active" data-go="course" data-tip="1. Учебный курс">
+        <span class="nav-ico"><img src="icons/course.svg" alt=""></span>
+        <span class="nav-txt">1. Учебный курс</span>
+        <span class="nav-kbd">Alt+1</span>
+      </button>
+      <button class="nav-item tab" data-go="cli" data-tip="2. CLI Песочница">
+        <span class="nav-ico"><img src="icons/terminal.svg" alt=""></span>
+        <span class="nav-txt">2. CLI Песочница</span>
+        <span class="nav-kbd">Alt+2</span>
+      </button>
+      <button class="nav-item tab" data-go="sim" data-tip="3. Симуляторы">
+        <span class="nav-ico"><img src="icons/scheduler.svg" alt=""></span>
+        <span class="nav-txt">3. Симуляторы</span>
+        <span class="nav-kbd">Alt+3</span>
+      </button>
+      <button class="nav-item tab" data-go="lab" data-tip="4. Практикум">
+        <span class="nav-ico"><img src="icons/practicum.svg" alt=""></span>
+        <span class="nav-txt">4. Практикум</span>
+        <span class="nav-kbd">Alt+4</span>
+      </button>
+      <button class="nav-item tab" data-go="test" data-tip="5. Тестирование">
+        <span class="nav-ico"><img src="icons/test.svg" alt=""></span>
+        <span class="nav-txt">5. Тестирование</span>
+        <span class="nav-kbd">Alt+5</span>
+      </button>
+      <button class="nav-item tab" data-go="gloss" data-tip="6. Справочник">
+        <span class="nav-ico"><img src="icons/glossary.svg" alt=""></span>
+        <span class="nav-txt">6. Справочник</span>
+        <span class="nav-kbd">Alt+6</span>
+      </button>
+      <button class="nav-item tab" data-go="guide" data-tip="7. Руководство">
+        <span class="nav-ico"><img src="icons/guide.svg" alt=""></span>
+        <span class="nav-txt">7. Руководство</span>
+        <span class="nav-kbd">Alt+7</span>
+      </button>
+    </nav>
+
+    <!-- Live Kernel Monitor Widget -->
+    <div class="kernel-widget" title="Монитор учебного ядра Linux 6.1-edu">
+      <div class="kw-head">
+        <span class="kw-dot"></span>
+        <span class="kw-title">Live Kernel 6.1</span>
+        <span class="kw-vals mono"><span id="kwCpu">24%</span> · <span id="kwRam">41%</span></span>
+      </div>
+      <canvas id="kernelCanvas" width="210" height="44"></canvas>
+    </div>
+
+    <!-- Sidebar Footer: Circular Progress + User -->
+    <div class="sidebar-foot">
+      <div class="ring-card" title="Общий прогресс изучения курса">
+        <svg class="ring-svg" viewBox="0 0 44 44">
+          <circle class="ring-bg" cx="22" cy="22" r="18"/>
+          <circle class="ring-fg" id="ringProg" cx="22" cy="22" r="18" stroke-dasharray="113.1" stroke-dashoffset="113.1"/>
+        </svg>
+        <span class="ring-pct mono" id="topPct">0%</span>
+        <div class="ring-info">
+          <b>Прогресс курса</b>
+          <div class="bar mini-bar"><i id="topBar"></i></div>
+        </div>
+      </div>
+
+      <div class="user-pill">
+        <span class="user-avatar">ИМ</span>
+        <div class="user-meta">
+          <b>Ильин М.А.</b>
+          <small>БВТ231 · ТГТУ САПР</small>
+        </div>
+        <span class="status-dot" title="Онлайн"></span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =============== MAIN WORKSPACE =============== -->
+  <div class="app-main">
+
+    <!-- Floating Glass Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Открыть меню">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <nav class="breadcrumbs" aria-label="Навигация">
+          <button type="button" class="crumb-link crumb-root" id="crumbRoot" title="На главную (Учебный курс)">OS-EDU</button>
+          <span class="crumb-sep">/</span>
+          <button type="button" class="crumb-link crumb-sec" id="crumbSection" title="Перейти в начало раздела">Учебный курс</button>
+          <span class="crumb-sep crumb-sub-sep">/</span>
+          <button type="button" class="crumb-link crumb-detail" id="crumbDetail" title="К текущему материалу">Глава 1.1</button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Command Palette Trigger -->
+        <button class="cmd-trigger" id="cmdTrigger" title="Быстрый поиск и команды (Ctrl+K)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>Поиск…</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+
+        <!-- Pomodoro Focus Timer -->
+        <div class="pomo-wrap">
+          <button class="pill-btn pomo-btn" id="pomoToggle" title="Pomodoro-таймер обучения">
+            <span class="pomo-dot" id="pomoDot"></span>
+            <span class="mono" id="pomoTime">25:00</span>
+          </button>
+          <div class="pomo-pop" id="pomoPop">
+            <div class="pomo-head">
+              <b>Таймер фокуса</b>
+              <div class="pomo-modes">
+                <button class="chip on" id="pomoWork">25м</button>
+                <button class="chip" id="pomoBreak">5м</button>
+              </div>
+            </div>
+            <div class="pomo-big mono" id="pomoBig">25:00</div>
+            <div class="bar" style="margin:10px 0"><i id="pomoBar" style="width:100%"></i></div>
+            <div class="row" style="justify-content:center">
+              <button class="btn" id="pomoStart">▶ Старт</button>
+              <button class="btn gray" id="pomoReset">↺ Сброс</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Accent Preset Dots -->
+        <div class="accent-dots" id="accentDots" title="Цветовой акцент">
+          <button class="adot on" data-acc="emerald" style="--c:#10b981" aria-label="Emerald Lab"></button>
+          <button class="adot" data-acc="violet" style="--c:#8b5cf6" aria-label="Violet Pulse"></button>
+          <button class="adot" data-acc="copper" style="--c:#f97316" aria-label="Sunset Copper"></button>
+        </div>
+
+        <!-- Analytics Dashboard Button -->
+        <button class="pill-btn stats-btn" id="statsOpenBtn" title="Аналитика и прогресс обучения">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Статистика</span>
+        </button>
+
+        <!-- Achievements Button -->
+        <button class="pill-btn ach-btn" id="achOpenBtn" title="Достижения OS-EDU">
+          <span class="ach-star">★</span>
+          <span class="ach-count mono" id="achCount">0/6</span>
+        </button>
+
+        <!-- Zen Mode Toggle -->
+        <button class="icon-btn" id="zenToggle" title="Режим фокуса / Zen Mode (Alt+Z)" aria-label="Режим фокуса">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+
+        <!-- Day / Night Animated Switcher -->
+        <button class="theme-switch" id="themeToggle" title="Переключить режим День / Ночь (Alt+T)" aria-label="Переключить тему День/Ночь">
+          <span class="ts-track">
+            <span class="ts-icon ts-sun" aria-hidden="true">☀</span>
+            <span class="ts-icon ts-moon" aria-hidden="true">☾</span>
+            <span class="ts-thumb"></span>
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- =============== 1. COURSE =============== -->
+      <section class="section active" id="course">
+        <!-- Bento Overview Strip -->
+        <div class="bento-strip">
+          <div class="bento-tile spotlight">
+            <div class="bt-icon"><img src="icons/course.svg" alt=""></div>
+            <div>
+              <div class="bt-label">Изучено глав</div>
+              <div class="bt-val mono" id="statChapters">0 / 20</div>
+            </div>
+          </div>
+          <div class="bento-tile spotlight" data-go="lab" style="cursor:pointer">
+            <div class="bt-icon"><img src="icons/practicum.svg" alt=""></div>
+            <div>
+              <div class="bt-label">Практикум C</div>
+              <div class="bt-val mono" id="statLabs">0 / 5</div>
+            </div>
+          </div>
+          <div class="bento-tile spotlight" data-go="sim" style="cursor:pointer">
+            <div class="bt-icon"><img src="icons/scheduler.svg" alt=""></div>
+            <div>
+              <div class="bt-label">Интерактивные модели</div>
+              <div class="bt-val mono">9 симуляторов</div>
+            </div>
+          </div>
+          <div class="bento-tile spotlight" id="toggleKernelMap" style="cursor:pointer">
+            <div class="bt-icon"><img src="icons/kernel.svg" alt=""></div>
+            <div>
+              <div class="bt-label">Карта архитектуры</div>
+              <div class="bt-val mono">6 слоёв ОС ▾</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive OS Kernel Architecture Map -->
+        <div class="card kmap-card spotlight" id="kernelMapCard" style="display:none;margin-bottom:18px">
+          <div class="row" style="justify-content:space-between;margin-bottom:12px">
+            <div>
+              <h4 style="color:var(--accent2)">Интерактивная карта архитектуры операционной системы</h4>
+              <p class="small muted">Нажмите на любой слой, чтобы перейти к соответствующей главе, симулятору или терминалу</p>
+            </div>
+            <button class="icon-btn" id="closeKernelMap" aria-label="Скрыть карту">✕</button>
+          </div>
+          <div class="kmap-layers">
+            <button class="kmap-layer" data-kmap="cli"><span class="kl-ring">Ring 3</span><b>Пространство пользователя (Shell / POSIX Apps)</b><small>Открыть CLI Песочницу →</small></button>
+            <button class="kmap-layer" data-kmap="ch:1.2"><span class="kl-ring">ABI</span><b>Интерфейс системных вызовов (fork, exec, mmap, read)</b><small>Глава 1.2 + Практикум →</small></button>
+            <button class="kmap-layer" data-kmap="sim:cpu"><span class="kl-ring">Ring 0</span><b>Подсистема процессов и планировщик CPU (CFS / RR)</b><small>Симулятор CPU →</small></button>
+            <button class="kmap-layer" data-kmap="sim:mmu"><span class="kl-ring">Ring 0</span><b>Виртуальная память, MMU, TLB и подкачка страниц</b><small>Симулятор MMU →</small></button>
+            <button class="kmap-layer" data-kmap="ch:5.1"><span class="kl-ring">Ring 0</span><b>Виртуальная файловая система (VFS, inode) и ввод-вывод</b><small>Глава 5.1 →</small></button>
+            <button class="kmap-layer" data-kmap="ch:1.1"><span class="kl-ring">HW</span><b>Аппаратный уровень (CPU, прерывания IRQ, DMA, RAM, NVMe)</b><small>Глава 1.1 →</small></button>
+          </div>
+        </div>
+
+        <div class="split">
+          <aside class="card toc spotlight">
+            <div class="toc-head">
+              <h4>Оглавление курса</h4>
+              <span class="badge mono" id="sidePct">0%</span>
+            </div>
+            <div class="bar" style="margin-bottom:14px"><i id="sideBar"></i></div>
+            <div id="toc"></div>
+          </aside>
+          <article class="card lecture spotlight" id="lecture"></article>
+        </div>
+      </section>
+
+      <!-- =============== 2. CLI =============== -->
+      <section class="section" id="cli">
+        <div class="section-head">
+          <div class="sh-ico"><img src="icons/terminal.svg" alt=""></div>
+          <div>
+            <h2>CLI Песочница &amp; Системные вызовы</h2>
+            <p>Эмулятор терминала POSIX (bash) с виртуальной файловой системой, таблицей процессов и трассировкой системных вызовов. Введите <code>help</code>.</p>
+          </div>
+        </div>
+        <div class="split-r">
+          <div class="bento-col">
+            <div class="term">
+              <div class="term-head">
+                <div class="term-dots"><i style="background:#ef4444"></i><i style="background:#f59e0b"></i><i style="background:#10b981"></i></div>
+                <span class="mono">bash :: student@tstu-os:~</span>
+                <span class="term-tag mono">POSIX · Kernel 6.1-edu</span>
+              </div>
+              <div class="term-body" id="termOut"></div>
+              <div class="term-input">
+                <span id="termPrompt">student@tstu-os:~$</span>
+                <input id="termIn" autocomplete="off" spellcheck="false" autofocus>
+              </div>
+            </div>
+            <div class="card compact-card spotlight" style="margin-top:14px">
+              <div class="small muted" style="margin-bottom:8px;font-weight:600">Быстрые команды:</div>
+              <div class="quick" id="quickCmds"></div>
+            </div>
+          </div>
+          <aside class="card pcb spotlight">
+            <div class="row" style="justify-content:space-between;margin-bottom:4px">
+              <h4 style="color:var(--accent2)">Инспектор PCB</h4>
+              <span class="badge mono">task_struct</span>
+            </div>
+            <p class="small muted">Выберите процесс для просмотра дескриптора</p>
+            <div class="proc-list" id="procList"></div>
+            <div id="pcbFields"></div>
+            <div class="row" style="margin-top:12px">
+              <button class="btn" id="straceBtn" style="width:100%">▶ strace последней команды</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =============== 3. SIMULATORS =============== -->
+      <section class="section" id="sim">
+        <div class="section-head">
+          <div class="sh-ico"><img src="icons/scheduler.svg" alt=""></div>
+          <div>
+            <h2>Визуализаторы &amp; Симуляторы</h2>
+            <p>Девять интерактивных моделей ключевых подсистем операционной системы.</p>
+          </div>
+        </div>
+        <div class="sim-tabs segmented">
+          <button class="chip on" data-sim="cpu">Планировщик CPU</button>
+          <button class="chip" data-sim="page">Замещение страниц</button>
+          <button class="chip" data-sim="pc">Производитель–Потребитель</button>
+          <button class="chip" data-sim="bank">Алгоритм банкира</button>
+          <button class="chip" data-sim="mmu">Трансляция MMU</button>
+          <button class="chip" data-sim="disk">Планирование диска</button>
+          <button class="chip" data-sim="heap">Аллокатор malloc/free</button>
+          <button class="chip" data-sim="fs">ФС Inode/FAT</button>
+          <button class="chip" data-sim="phil">Философы (Deadlock)</button>
+        </div>
+
+        <!-- CPU -->
+        <div class="sim active card spotlight" id="sim-cpu">
+          <div class="sim-head-row">
+            <h3>Симулятор планирования центрального процессора</h3>
+            <button type="button" class="sim-theory-btn" data-goto-ch="2.3">📖 Теория: Глава 2.3 →</button>
+          </div>
+          <div class="control-bar row">
+            <label>Алгоритм:
+              <select id="cpuAlgo">
+                <option value="fcfs">FCFS / FIFO</option>
+                <option value="sjf">SJF (невытесняющий)</option>
+                <option value="srtf">SRTF (вытесняющий SJF)</option>
+                <option value="prio">Priority (вытесняющий)</option>
+                <option value="rr" selected>Round Robin</option>
+              </select></label>
+            <label>Квант q = <input type="number" id="cpuQ" value="4" min="1" max="20" style="width:68px"> мс</label>
+            <button class="btn gray" id="cpuAdd">+ Процесс</button>
+            <button class="btn gray" id="cpuRand">Случайные данные</button>
+            <button class="btn" id="cpuRun">▶ Смоделировать</button>
+            <button class="btn ghost" id="cpuAnim">⏵ Анимация</button>
+            <button class="btn green" id="cpuCompare">⚡ Сравнить все 5</button>
+          </div>
+          <div id="cpuCompareOut" style="display:none;margin-bottom:12px"></div>
+          <div class="table-wrap">
+            <table style="margin-top:12px" id="cpuTable"><thead><tr><th>Процесс</th><th>Время прихода (Arrival)</th><th>Длительность (Burst)</th><th>Приоритет (1 — высший)</th><th>Ожидание (WT)</th><th>Оборотное (TAT)</th><th>Отклик (RT)</th><th></th></tr></thead><tbody></tbody></table>
+          </div>
+          <div class="gantt" id="gantt"></div>
+          <div class="gantt-scale" id="ganttScale"></div>
+          <div class="metrics">
+            <div class="metric"><b id="mWT">—</b><small>Среднее время ожидания</small></div>
+            <div class="metric"><b id="mTAT">—</b><small>Среднее оборотное время</small></div>
+            <div class="metric"><b id="mUtil">—</b><small>Загрузка CPU</small></div>
+            <div class="metric"><b id="mThr">—</b><small>Пропускная способность</small></div>
+          </div>
+          <p class="small muted" style="margin-top:12px" id="cpuExplain"></p>
+        </div>
+
+        <!-- PAGE -->
+        <div class="sim card spotlight" id="sim-page">
+          <div class="sim-head-row">
+            <h3>Алгоритмы замещения страниц виртуальной памяти</h3>
+            <button type="button" class="sim-theory-btn" data-goto-ch="4.3">📖 Теория: Глава 4.3 →</button>
+          </div>
+          <div class="pg-algo-desc" id="pgAlgoDesc"></div>
+          <div class="control-bar row">
+            <label>Строка обращений: <input type="text" id="pgRef" value="7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1" style="width:320px"></label>
+            <label>Кадров: <input type="number" id="pgFrames" value="3" min="1" max="8" style="width:64px"></label>
+            <label>Алгоритм: <select id="pgAlgo"><option value="fifo">FIFO</option><option value="lru" selected>LRU</option><option value="opt">OPT (Белади)</option><option value="clock">Clock (второй шанс)</option></select></label>
+            <button class="btn" id="pgRun">▶ Смоделировать</button>
+            <button class="btn gray" id="pgRand" title="Сгенерировать случайную строку обращений">🎲 Случайные</button>
+            <button class="btn gray" id="pgStepPrev" title="Предыдущий шаг">← Шаг</button>
+            <button class="btn gray" id="pgStepNext" title="Следующий шаг">Шаг →</button>
+            <button class="btn ghost" id="pgStepAll" title="Показать всю таблицу сразу">Все шаги</button>
+            <button class="btn green" id="pgCompare">⚡ Сравнить все 4</button>
+          </div>
+          <div class="pg-legend">
+            <span><i class="dot-sq" style="background:var(--amber)"></i>Загружена / вытеснила (Page Fault)</span>
+            <span><i class="dot-sq" style="background:var(--green)"></i>Попадание в ОЗУ (HIT)</span>
+            <span class="muted">· Нажмите на любой столбец таблицы или «Шаг →», чтобы разобрать решение алгоритма</span>
+          </div>
+          <div class="pg-step-box" id="pgStepInfo"></div>
+          <div class="frames" id="pgFramesView"></div>
+          <div class="metrics">
+            <div class="metric"><b id="pgFaults" style="color:var(--red)">—</b><small>Страничных прерываний (PF)</small></div>
+            <div class="metric"><b id="pgHits" style="color:var(--green)">—</b><small>Попаданий (HIT)</small></div>
+            <div class="metric"><b id="pgRate">—</b><small>Hit ratio</small></div>
+            <div class="metric"><b id="pgEAT" style="color:var(--amber)">—</b><small>Эфф. время доступа*</small></div>
+          </div>
+          <div id="pgCompareOut" style="display:none;margin-top:12px"></div>
+          <p class="small muted" style="margin-top:10px">* расчёт при времени доступа к ОЗУ 100 нс и обработке page fault 8 мс.</p>
+        </div>
+
+        <!-- PRODUCER-CONSUMER -->
+        <div class="sim card spotlight" id="sim-pc">
+          <div class="sim-head-row">
+            <h3>Синхронизация: задача «Производитель–Потребитель» на семафорах</h3>
+            <button type="button" class="sim-theory-btn" data-goto-ch="3.2">📖 Теория: Глава 3.2 →</button>
+          </div>
+          <p class="small muted" style="margin-bottom:12px">Буфер на N ячеек защищён тремя семафорами: <code>empty</code> (свободные ячейки), <code>full</code> (занятые ячейки) и мьютекс <code>mutex</code>. Отключите синхронизацию, чтобы увидеть состояние гонки.</p>
+          <div class="control-bar row">
+            <button class="btn green" id="pcProd">Производитель: produce()</button>
+            <button class="btn" id="pcCons">Потребитель: consume()</button>
+            <button class="btn ghost" id="pcAuto">⏵ Автозапуск</button>
+            <button class="btn gray" id="pcReset">Сброс</button>
+            <label class="check"><input type="checkbox" id="pcSync" checked> Синхронизация включена</label>
+          </div>
+          <div class="buffer" id="pcBuf"></div>
+          <div class="sem" id="pcSem"></div>
+          <div class="actors" style="margin-top:14px">
+            <div class="actor"><b style="color:var(--green)">Поток-производитель</b><pre class="state mono" id="pcProdCode"></pre></div>
+            <div class="actor"><b style="color:var(--accent2)">Поток-потребитель</b><pre class="state mono" id="pcConsCode"></pre></div>
+          </div>
+          <div class="log" id="pcLog"></div>
+        </div>
+
+        <!-- BANKER -->
+        <div class="sim card spotlight" id="sim-bank">
+          <div class="sim-head-row">
+            <h3>Предотвращение тупиков: алгоритм банкира Дейкстры</h3>
+            <button type="button" class="sim-theory-btn" data-goto-ch="3.3">📖 Теория: Глава 3.3 →</button>
+          </div>
+          <p class="small muted" style="margin-bottom:12px">Отредактируйте матрицы Allocation и Max и вектор Available. Алгоритм проверит, находится ли система в безопасном состоянии, и найдёт безопасную последовательность.</p>
+          <div class="grid2">
+            <div class="table-wrap"><table class="matrix" id="bankTable"></table></div>
+            <div>
+              <div class="row"><b>Available:</b> <span id="bankAvail"></span></div>
+              <div class="row" style="margin-top:10px"><button class="btn" id="bankRun">▶ Проверить безопасность</button><button class="btn gray" id="bankReset">Пример из учебника</button></div>
+              <h4 style="margin-top:16px">Запрос ресурсов</h4>
+              <div class="row small" style="margin-top:6px">Процесс <select id="bankReqP"></select> запрашивает <span id="bankReqV"></span><button class="btn ghost" id="bankReq">Request()</button></div>
+              <div class="log" id="bankLog" style="height:220px"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MMU -->
+        <div class="sim card spotlight" id="sim-mmu">
+          <div class="sim-head-row">
+            <h3>Трансляция виртуального адреса в физический (MMU + TLB)</h3>
+            <button type="button" class="sim-theory-btn" data-goto-ch="4.2">📖 Теория: Глава 4.2 →</button>
+          </div>
+          <div class="control-bar row">
+            <label>Размер страницы: <select id="mmuPage"><option value="256">256 Б</option><option value="1024">1 КБ</option><option value="4096" selected>4 КБ</option></select></label>
+            <label>Виртуальный адрес (hex): <input type="text" id="mmuAddr" value="0x3A7F" style="width:120px"></label>
+            <button class="btn" id="mmuGo">▶ Транслировать</button>
+            <button class="btn gray" id="mmuRand">Случайный адрес</button>
+          </div>
+          <div class="mmu-flow" id="mmuFlow"></div>
+          <div class="grid2">
+            <div class="table-wrap"><h4>TLB (ассоциативный кэш, 4 записи)</h4><table class="ptable" id="tlbTable"></table></div>
+            <div class="table-wrap"><h4>Таблица страниц процесса</h4><table class="ptable" id="ptTable"></table></div>
+          </div>
+          <div class="log" id="mmuLog" style="height:120px"></div>
+        </div>
+
+        <!-- DISK SCHEDULING -->
+        <div class="sim card spotlight" id="sim-disk">
+          <div class="sim-head-row">
+            <h3>Симулятор планирования диска (Disk Scheduling)</h3>
+            <button type="button" class="sim-theory-btn" data-goto-ch="6.1">📖 Теория: Глава 6.1 →</button>
+          </div>
+          <div class="control-bar row">
+            <label>Очередь цилиндров (0–199): <input type="text" id="diskQueue" value="98 183 37 122 14 124 65 67" style="width:270px"></label>
+            <label>Головка: <input type="number" id="diskStart" value="53" min="0" max="199" style="width:68px"></label>
+            <label>Алгоритм: <select id="diskAlgo"><option value="fcfs">FCFS</option><option value="sstf" selected>SSTF</option><option value="scan">SCAN (Лифт)</option><option value="cscan">C-SCAN</option><option value="look">LOOK</option></select></label>
+            <button class="btn" id="diskRun">▶ Построить</button>
+            <button class="btn gray" id="diskRand" title="Сгенерировать случайную очередь цилиндров">🎲 Случайные</button>
+            <button class="btn green" id="diskCompare">⚡ Сравнить все 5</button>
+          </div>
+          <canvas id="diskCanvas" width="960" height="260" class="sim-canvas"></canvas>
+          <div class="metrics" style="grid-template-columns:repeat(3,1fr)">
+            <div class="metric"><b id="diskTotal">—</b><small>Общий путь головки</small></div>
+            <div class="metric"><b id="diskAvg">—</b><small>Среднее перемещение</small></div>
+            <div class="metric"><b id="diskSeq" style="font-size:.82rem;color:var(--accent2)">—</b><small>Последовательность</small></div>
+          </div>
+          <div id="diskCompareOut" style="display:none"></div>
+        </div>
+
+        <!-- HEAP ALLOCATOR -->
+        <div class="sim card spotlight" id="sim-heap">
+          <div class="sim-head-row">
+            <h3>Аллокатор динамической памяти (Heap: malloc / free)</h3>
+            <button type="button" class="sim-theory-btn" data-goto-ch="4.1">📖 Теория: Глава 4.1 →</button>
+          </div>
+          <p class="small muted" style="margin-bottom:10px">Кликните по любому занятому блоку на ленте ОЗУ, чтобы вызвать <code>free()</code> и увидеть внешнюю фрагментацию.</p>
+          <div class="control-bar row">
+            <label>Размер (КБ): <input type="number" id="heapSize" value="32" min="8" max="128" step="8" style="width:74px"></label>
+            <label>Стратегия: <select id="heapStrat"><option value="first">First Fit</option><option value="best">Best Fit</option><option value="worst">Worst Fit</option><option value="buddy">Buddy System (2^k)</option></select></label>
+            <button class="btn" id="heapAlloc">+ malloc()</button>
+            <button class="btn ghost" id="heapCoalesce">⇄ Coalesce (слить)</button>
+            <button class="btn gray" id="heapReset">↺ Сброс</button>
+          </div>
+          <div class="heap-strip" id="heapStrip"></div>
+          <div class="metrics" style="grid-template-columns:repeat(3,1fr)">
+            <div class="metric"><b id="heapUsed">—</b><small>Занято ОЗУ</small></div>
+            <div class="metric"><b id="heapFree">—</b><small>Свободно</small></div>
+            <div class="metric"><b id="heapFrag" style="color:var(--amber)">—</b><small>Внешняя фрагментация</small></div>
+          </div>
+          <div class="log" id="heapLog" style="height:130px"></div>
+        </div>
+
+        <!-- INODE & FAT EXPLORER -->
+        <div class="sim card spotlight" id="sim-fs">
+          <div class="sim-head-row">
+            <h3>Визуализатор файловой системы (Inode &amp; Дисковые блоки)</h3>
+            <button type="button" class="sim-theory-btn" data-goto-ch="5.2">📖 Теория: Глава 5.2 →</button>
+          </div>
+          <div class="control-bar row">
+            <button class="btn" id="fsNewFile">+ Создать файл</button>
+            <button class="btn ghost" id="fsHardLink">⇄ Жёсткая ссылка (ln)</button>
+            <button class="btn gray" id="fsSymLink">→ Символическая (ln -s)</button>
+          </div>
+          <div class="grid2">
+            <div>
+              <h4 style="margin-bottom:8px;color:var(--accent2)">Дерево записей каталога</h4>
+              <div class="proc-list" id="fsTree" style="max-height:240px"></div>
+              <div class="pcb" id="fsDetails" style="margin-top:10px"></div>
+            </div>
+            <div>
+              <h4 style="margin-bottom:8px;color:var(--accent2)">Матрица блоков диска (32 × 4 КБ)</h4>
+              <div class="fs-grid" id="fsBlocks"></div>
+              <div class="row small muted" style="margin-top:10px">
+                <span><b style="color:var(--amber)">SB/IN</b> Суперблок/Inodes</span>
+                <span><b style="color:var(--accent)">■</b> Прямые блоки</span>
+                <span><b style="color:var(--violet)">■</b> Косвенные</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DINING PHILOSOPHERS -->
+        <div class="sim card spotlight" id="sim-phil">
+          <div class="sim-head-row">
+            <h3>Синхронизация: задача «Обедающие философы» (Deadlock)</h3>
+            <button type="button" class="sim-theory-btn" data-goto-ch="3.3">📖 Теория: Глава 3.3 →</button>
+          </div>
+          <div class="control-bar row">
+            <button class="btn" id="phStep">▶ Шаг</button>
+            <button class="btn ghost" id="phAuto">⏵ Авто</button>
+            <button class="btn gray" id="phReset">↺ Сброс</button>
+            <label class="check"><input type="checkbox" id="phSafe"> Защита от Deadlock (иерархия вилок)</label>
+          </div>
+          <div class="grid2" style="align-items:center">
+            <div style="text-align:center"><svg id="phSvg" viewBox="0 0 360 280" style="max-width:360px;width:100%"></svg></div>
+            <div><div class="log" id="phLog" style="height:240px;margin-top:0"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============== 4. PRACTICUM =============== -->
+      <section class="section" id="lab">
+        <div class="section-head">
+          <div class="sh-ico"><img src="icons/practicum.svg" alt=""></div>
+          <div>
+            <h2>Лабораторный практикум</h2>
+            <p>Пять практических работ по системному программированию на C. Решение проверяется статическим анализатором и набором автотестов.</p>
+          </div>
+        </div>
+        <div class="split">
+          <aside class="card spotlight">
+            <h4 style="color:var(--accent2);margin-bottom:12px">Лабораторные работы</h4>
+            <div id="labList"></div>
+          </aside>
+          <div class="card spotlight">
+            <h3 style="margin-top:0" id="labTitle"></h3>
+            <div id="labTask" class="small" style="color:var(--soft)"></div>
+            <div class="row" style="justify-content:space-between;margin:14px 0 8px">
+              <b class="mono small badge" id="labFile"></b>
+              <span class="small muted">Ctrl+Enter — компиляция и тесты</span>
+            </div>
+            <div class="ide-wrap">
+              <pre class="ide-gutter mono" id="labGutter">1</pre>
+              <div class="ide-code-box">
+                <pre class="ide-highlight mono" id="labHighlight" aria-hidden="true"></pre>
+                <textarea class="editor ide-textarea" id="labEditor" spellcheck="false"></textarea>
+              </div>
+            </div>
+            <div class="row" style="margin-top:12px">
+              <button class="btn green" id="labRun">▶ gcc + автотесты</button>
+              <button class="btn ghost" id="labHint">Подсказка</button>
+              <button class="btn gray" id="labReset">Сбросить шаблон</button>
+              <button class="btn gray" id="labSolution">Показать эталон</button>
+              <button class="btn gray" id="labDownload">⬇ Скачать .c</button>
+            </div>
+            <div class="hint" id="labHintBox"></div>
+            <div class="console" id="labConsole"><span class="muted">$ консоль компиляции…</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============== 5. TEST =============== -->
+      <section class="section" id="test">
+        <div class="section-head">
+          <div class="sh-ico"><img src="icons/test.svg" alt=""></div>
+          <div>
+            <h2>Тестирование знаний</h2>
+            <p>20 вопросов по всем модулям курса. Порог прохождения — 70%. По итогам выдаётся именной электронный сертификат.</p>
+          </div>
+        </div>
+        <div id="testStart" class="card spotlight" style="max-width:780px">
+          <h3 style="margin-top:0">Итоговый квалификационный тест</h3>
+          <ul style="margin:10px 0 18px 20px;color:var(--soft)">
+            <li>20 вопросов с одним правильным ответом, вопросы и варианты перемешиваются;</li>
+            <li>ограничение по времени — 25 минут;</li>
+            <li>оценка: ≥ 90% — «Отлично», ≥ 80% — «Хорошо», ≥ 70% — «Удовлетворительно».</li>
+          </ul>
+          <div class="row">
+            <label>ФИО для сертификата: <input type="text" id="certName" value="Ильин Матвей Андреевич" style="width:300px"></label>
+            <button class="btn" id="testBegin">Начать тест</button>
+          </div>
+        </div>
+        <div id="testRun" class="split-r" style="display:none">
+          <div class="card spotlight">
+            <div class="row" style="justify-content:space-between"><b id="qNum"></b><span class="timer" id="timer">25:00</span></div>
+            <div class="bar" style="margin:12px 0"><i id="qBar"></i></div>
+            <h3 id="qText"></h3>
+            <div id="qOpts"></div>
+            <div class="row" style="justify-content:space-between;margin-top:16px">
+              <button class="btn gray" id="qPrev">← Назад</button>
+              <button class="btn ghost" id="qFinish">Завершить тест</button>
+              <button class="btn" id="qNext">Далее →</button>
+            </div>
+          </div>
+          <aside class="card spotlight">
+            <h4 style="color:var(--accent2);margin-bottom:10px">Сетка вопросов</h4>
+            <div class="q-grid" id="qGrid"></div>
+            <p class="small muted" style="margin-top:12px">Зелёный — отвечен, рамка — текущий.</p>
+          </aside>
+        </div>
+        <div id="testResult" style="display:none"></div>
+      </section>
+
+      <!-- =============== 6. GLOSSARY =============== -->
+      <section class="section" id="gloss">
+        <div class="section-head">
+          <div class="sh-ico"><img src="icons/glossary.svg" alt=""></div>
+          <div>
+            <h2>Справочник системных вызовов &amp; Глоссарий</h2>
+            <p>Термины и системные вызовы POSIX/Linux с примерами использования.</p>
+          </div>
+        </div>
+        <div class="card compact-card spotlight">
+          <div class="row" style="justify-content:space-between;margin-bottom:10px">
+            <div class="segmented" style="margin-bottom:0">
+              <button class="chip on" id="glModeGrid">📚 Справочник</button>
+              <button class="chip" id="glModeFlash">🃏 Режим Flashcards</button>
+            </div>
+            <span class="small muted" id="flashStats" style="display:none">Выучено: <b id="flashKnown">0</b></span>
+          </div>
+          <div id="glSearchWrap">
+            <input type="text" id="glSearch" placeholder="Поиск: fork, mmap, deadlock, inode…" style="width:100%;padding:11px 16px;font-size:.98rem">
+            <div class="row" style="margin-top:12px" id="glCats"></div>
+          </div>
+        </div>
+        <div class="gl-grid" id="glGrid"></div>
+        <!-- 3D Flashcards Trainer -->
+        <div class="flash-stage" id="flashStage" style="display:none">
+          <div class="flash-card" id="flashCard" tabindex="0" title="Нажмите или нажмите Space, чтобы перевернуть">
+            <div class="flash-inner">
+              <div class="flash-front">
+                <span class="badge" id="fcCat">Категория</span>
+                <h2 class="mono" id="fcTerm">fork()</h2>
+                <p class="small muted">Нажмите на карточку или клавишу <span class="kbd">Space</span>, чтобы перевернуть</p>
+              </div>
+              <div class="flash-back">
+                <span class="badge" id="fcCatBack">Определение</span>
+                <p id="fcDef"></p>
+                <pre class="mono" id="fcCode"></pre>
+              </div>
+            </div>
+          </div>
+          <div class="row" style="justify-content:center;margin-top:16px">
+            <button class="btn gray" id="fcPrev">← Пред.</button>
+            <button class="btn ghost" id="fcRepeat">↻ Повторить</button>
+            <button class="btn green" id="fcKnow">✓ Знаю</button>
+            <button class="btn gray" id="fcNext">След. →</button>
+          </div>
+          <div class="row" style="justify-content:center;margin-top:12px">
+            <label class="check small"><input type="checkbox" id="fcFilterChk"> Только невыученные</label>
+            <button class="btn gray small" id="fcShuffle">🔀 Перемешать</button>
+            <button class="btn ghost small" id="fcBlitz">⚡ Блиц 60с</button>
+            <span class="badge mono" id="fcBlitzStatus" style="display:none">⚡ 60с</span>
+          </div>
+          <p class="small muted" style="text-align:center;margin-top:10px" id="fcCounter">Карточка 1 из 36</p>
+        </div>
+      </section>
+
+      <!-- =============== 7. GUIDE =============== -->
+      <section class="section" id="guide">
+        <div class="section-head">
+          <div class="sh-ico"><img src="icons/guide.svg" alt=""></div>
+          <div>
+            <h2>Руководство пользователя</h2>
+            <p>Горячие клавиши, инструкции к модулям, достижения и настройки мультимедиа.</p>
+          </div>
+        </div>
+        <div class="grid3">
+          <div class="card spotlight">
+            <h4 style="color:var(--accent2);margin-bottom:12px">Горячие клавиши</h4>
+            <div class="guide-item"><span class="kbd">Alt + 1…7</span><span>Переключение разделов</span></div>
+            <div class="guide-item"><span class="kbd">Ctrl + K</span><span>Командная палитра (поиск)</span></div>
+            <div class="guide-item"><span class="kbd">Alt + T</span><span>Переключить День / Ночь</span></div>
+            <div class="guide-item"><span class="kbd">Alt + Z</span><span>Режим фокуса (Zen Mode)</span></div>
+            <div class="guide-item"><span class="kbd">Ctrl + Enter</span><span>Компиляция в практикуме</span></div>
+            <div class="guide-item"><span class="kbd">↑ / ↓</span><span>История команд терминала</span></div>
+            <div class="guide-item"><span class="kbd">Tab</span><span>Автодополнение команды</span></div>
+            <div class="guide-item"><span class="kbd">← / →</span><span>Предыдущая / следующая глава</span></div>
+            <div class="guide-item"><span class="kbd">Esc</span><span>Закрыть окна / стоп TTS</span></div>
+          </div>
+          <div class="card spotlight">
+            <h4 style="color:var(--green);margin-bottom:12px">Как работать с пособием</h4>
+            <div class="guide-item"><b>1. Курс</b><span class="muted small">Изучайте главы, смотрите видео и отмечайте прогресс</span></div>
+            <div class="guide-item"><b>2. Терминал</b><span class="muted small"><code>help</code>, <code>fork</code>, <code>kill</code>, <code>ps</code>, <code>strace</code></span></div>
+            <div class="guide-item"><b>3. Симуляторы</b><span class="muted small">Экспериментируйте с алгоритмами и метриками</span></div>
+            <div class="guide-item"><b>4. Практикум</b><span class="muted small">Допишите код на C и пройдите автотесты</span></div>
+            <div class="guide-item"><b>5. Тест</b><span class="muted small">При результате ≥ 70% откроется именной сертификат</span></div>
+            <div class="guide-item"><b>6. Справочник</b><span class="muted small">Фильтруйте термины POSIX и раскрывайте примеры</span></div>
+          </div>
+          <div class="card spotlight">
+            <h4 style="color:var(--amber);margin-bottom:12px">Настройки</h4>
+            <div class="guide-item"><span>Цветовая тема</span><select id="setTheme"><option value="dark">Ночь (Obsidian)</option><option value="light">День (Warm Alabaster)</option></select></div>
+            <div class="guide-item"><span>Цветовой акцент</span><select id="setAccent"><option value="emerald">Emerald Lab</option><option value="violet">Violet Pulse</option><option value="copper">Sunset Copper</option></select></div>
+            <div class="guide-item"><span>Размер шрифта</span><select id="setFont"><option>14</option><option selected>16</option><option>18</option></select></div>
+            <div class="guide-item"><span>Скорость диктора TTS</span><select id="setRate"><option>0.8</option><option selected>1.0</option><option>1.2</option><option>1.5</option></select></div>
+            <div class="guide-item"><span>Звуковые эффекты</span><label class="check"><input type="checkbox" id="setSound" checked> вкл.</label></div>
+            <div class="guide-item"><span>Прогресс обучения</span><button class="btn gray" id="setResetProgress">Сбросить</button></div>
+            <div class="guide-item"><span>Резервная копия</span><div class="row"><button class="btn gray small" id="exportProfileBtn">⬇ JSON</button><button class="btn gray small" id="importProfileBtn">⬆ Импорт</button><input type="file" id="importProfileFile" accept=".json" style="display:none"></div></div>
+            <div class="guide-item"><span>Обучающий тур</span><button class="btn ghost small" id="replayTourBtn">✦ Повторить тур</button></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>OS-EDU © 2026 · Мультимедийное учебное пособие «Операционные системы» · ФГБОУ ВО «ТГТУ», кафедра САПР · Разработчик: Ильин М.А., гр. БВТ231</footer>
+  </div>
+</div>
+
+<!-- =============== COMMAND PALETTE MODAL (Ctrl+K) =============== -->
+<div class="modal-overlay" id="cmdModal" aria-hidden="true">
+  <div class="cmd-box" role="dialog" aria-label="Командная палитра">
+    <div class="cmd-input-wrap">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="globalSearch" type="text" placeholder="Найти главу, симулятор, термин или команду…" autocomplete="off">
+      <kbd>ESC</kbd>
+    </div>
+    <div class="cmd-list" id="searchResults"></div>
+    <div class="cmd-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> выбор</span>
+      <span><kbd>Enter</kbd> открыть</span>
+      <span><kbd>Esc</kbd> закрыть</span>
+    </div>
+  </div>
+</div>
+
+<!-- =============== ACHIEVEMENTS MODAL =============== -->
+<div class="modal-overlay" id="achModal" aria-hidden="true">
+  <div class="ach-box" role="dialog" aria-label="Достижения OS-EDU">
+    <div class="ach-head">
+      <div>
+        <h3>Достижения OS-EDU</h3>
+        <p class="small muted">Открывайте бейджи по мере изучения курса, работы в терминале и симуляторах</p>
+      </div>
+      <button class="icon-btn" id="achCloseBtn" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="ach-grid" id="achGrid"></div>
+  </div>
+</div>
+
+<!-- =============== LIGHTBOX MODAL (FULLSCREEN DIAGRAMS) =============== -->
+<div class="modal-overlay" id="lightboxModal" aria-hidden="true">
+  <div class="lb-box" role="dialog" aria-label="Просмотр иллюстрации">
+    <button class="icon-btn lb-close" id="lbClose" aria-label="Закрыть">✕</button>
+    <img id="lbImg" src="" alt="">
+    <div class="lb-cap" id="lbCap"></div>
+  </div>
+</div>
+
+<!-- =============== STUDY ANALYTICS DASHBOARD MODAL =============== -->
+<div class="modal-overlay" id="statsModal" aria-hidden="true">
+  <div class="ach-box" style="max-width:740px" role="dialog" aria-label="Аналитика обучения">
+    <div class="ach-head">
+      <div>
+        <h3>📊 Аналитика и прогресс обучения</h3>
+        <p class="small muted">Радар владения темами ОС и 12-недельная карта активности</p>
+      </div>
+      <button class="icon-btn" id="statsCloseBtn" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="metrics" style="margin-top:0;margin-bottom:16px">
+      <div class="metric"><b id="stMins">1 мин</b><small>Время в пособии</small></div>
+      <div class="metric"><b id="stCh">0/20</b><small>Изучено глав</small></div>
+      <div class="metric"><b id="stLab">0/5</b><small>Сдано ЛР</small></div>
+      <div class="metric"><b id="stBestBlitz">0</b><small>Рекорд блица</small></div>
+    </div>
+    <div class="grid2" style="align-items:center">
+      <div style="text-align:center">
+        <h4 class="small muted" style="margin-bottom:6px">Радар владения темами</h4>
+        <canvas id="radarCanvas" width="260" height="230"></canvas>
+      </div>
+      <div>
+        <h4 class="small muted" style="margin-bottom:8px">Активность (последние 12 недель)</h4>
+        <div class="hm-grid" id="heatmapGrid"></div>
+        <div class="row small muted" style="margin-top:8px;justify-content:space-between"><span>Меньше</span><div class="row" style="gap:4px"><span class="hm-cell l0"></span><span class="hm-cell l1"></span><span class="hm-cell l2"></span><span class="hm-cell l3"></span><span class="hm-cell l4"></span></div><span>Больше</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =============== ONBOARDING WALKTHROUGH MODAL =============== -->
+<div class="modal-overlay" id="tourModal" aria-hidden="true">
+  <div class="tour-box" role="dialog" aria-label="Знакомство с OS-EDU">
+    <span class="badge mono" id="tourStepLbl">Шаг 1 из 4</span>
+    <h3 id="tourTitle" style="margin:10px 0 6px"></h3>
+    <p id="tourText" class="small muted" style="margin-bottom:18px"></p>
+    <div class="row" style="justify-content:space-between">
+      <button class="btn gray" id="tourSkip">Пропустить</button>
+      <button class="btn" id="tourNext">Далее →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Floating Scroll-to-Top Ring -->
+<button class="scroll-top-fab" id="scrollTopBtn" title="Наверх" aria-label="Наверх">
+  <svg viewBox="0 0 44 44"><circle class="st-bg" cx="22" cy="22" r="18"/><circle class="st-fg" id="scrollTopRing" cx="22" cy="22" r="18" stroke-dasharray="113.1" stroke-dashoffset="113.1"/></svg>
+  <span>↑</span>
+</button>
+
+<!-- Enhanced Toast -->
+<div class="toast" id="toast"><span class="toast-dot"></span><span id="toastText"></span></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/sims_extra.js"></script>
+<script src="js/features.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "OS-EDU — Мультимедийное пособие «Операционные системы»",
+  "short_name": "OS-EDU",
+  "description": "Интерактивное мультимедийное учебное пособие по операционным системам (ТГТУ, кафедра САПР, Ильин М.А.)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "icons/kernel.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

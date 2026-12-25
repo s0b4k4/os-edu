@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <defs>
+    <linearGradient id="sg1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a78bfa"/>
+      <stop offset="1" stop-color="#6d28d9"/>
+    </linearGradient>
+    <filter id="sshadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#8b5cf6" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+  <!-- stopwatch / CPU quantum dial -->
+  <rect x="21" y="3" width="6" height="4" rx="1.2" fill="#a78bfa"/>
+  <circle cx="24" cy="21" r="13" fill="#131b2e" stroke="url(#sg1)" stroke-width="2.4" filter="url(#sshadow)"/>
+  <!-- round-robin slices -->
+  <path d="M24 21 L24 10 A11 11 0 0 1 34.5 18 Z" fill="#38bdf8" opacity="0.9"/>
+  <path d="M24 21 L34.5 18 A11 11 0 0 1 28 31.2 Z" fill="#10b981" opacity="0.9"/>
+  <path d="M24 21 L28 31.2 A11 11 0 0 1 13.5 24.5 Z" fill="#f59e0b" opacity="0.9"/>
+  <circle cx="24" cy="21" r="2.2" fill="#f1f5f9"/>
+  <!-- gantt bars -->
+  <rect x="5" y="38" width="10" height="5" rx="1.5" fill="#38bdf8"/>
+  <rect x="16" y="38" width="8" height="5" rx="1.5" fill="#10b981"/>
+  <rect x="25" y="38" width="7" height="5" rx="1.5" fill="#f59e0b"/>
+  <rect x="33" y="38" width="10" height="5" rx="1.5" fill="#8b5cf6"/>
+</svg>
